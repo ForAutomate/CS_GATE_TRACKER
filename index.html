@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customizable GATE CS 2025 Syllabus Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1f2937;
+            color: #f3f4f6;
+        }
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            flex-grow: 1;
+        }
+        .checkbox-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+        .custom-checkbox {
+            height: 20px;
+            width: 20px;
+            background-color: #374151;
+            border-radius: 4px;
+            transition: background-color 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .checkbox-container:hover .custom-checkbox {
+            background-color: #4b5563;
+        }
+        .checkbox-container input:checked ~ .custom-checkbox {
+            background-color: #ec4899; /* pink-500 */
+            transform: scale(1.1);
+        }
+        .custom-checkbox:after {
+            content: '';
+            display: none;
+            width: 8px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .checkbox-container input:checked ~ .custom-checkbox:after {
+            display: block;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: #4b5563;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 10px;
+            background-color: #ec4899; /* pink-500 */
+            transition: width 0.3s ease-in-out;
+        }
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            transition: color 0.2s;
+        }
+    </style>
+</head>
+<body class="bg-gray-800 text-gray-200 p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto bg-gray-900 p-6 sm:p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl sm:text-4xl font-bold text-center text-pink-400 mb-6">
+            GATE CS 2025 Syllabus Tracker
+        </h1>
+        <div class="mb-6 space-y-2">
+            <h2 class="text-lg font-semibold text-gray-300">Overall Progress</h2>
+            <div class="flex items-center space-x-4">
+                <div class="progress-bar-container flex-1">
+                    <div id="overall-progress-bar" class="progress-bar"></div>
+                </div>
+                <span id="overall-progress-text" class="text-sm font-medium text-gray-400">0%</span>
+            </div>
+            <div class="flex justify-end mt-4 space-x-2">
+                <button id="reset-button" class="px-4 py-2 bg-red-600 text-white rounded-lg shadow hover:bg-red-700 transition-colors text-sm">Reset All</button>
+            </div>
+        </div>
+
+        <!-- Syllabus Sections -->
+        <div id="syllabus-container"></div>
+    </div>
+
+    <script>
+        const initialSyllabusData = [
+            {
+                subject: "Section 1: Engineering Mathematics",
+                topics: [
+                    { name: "Discrete Mathematics: Propositional and first order logic.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Sets, relations, functions, partial orders and lattices.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Monoids, Groups.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Graphs: connectivity, matching, colouring.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Combinatorics: counting, recurrence relations, generating functions.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Linear Algebra: Matrices, determinants, system of linear equations, eigenvalues and eigenvectors, LU decomposition.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Calculus: Limits, continuity and differentiability, Maxima and minima, Mean value theorem, Integration.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Probability and Statistics: Random variables, Uniform, normal, exponential, Poisson and binomial distributions.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Mean, median, mode and standard deviation. Conditional probability and Bayes theorem.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 2: Digital Logic",
+                topics: [
+                    { name: "Boolean algebra.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Combinational and sequential circuits.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Minimization.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Number representations and computer arithmetic (fixed and floating point).", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 3: Computer Organization and Architecture",
+                topics: [
+                    { name: "Machine instructions and addressing modes.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "ALU, data-path and control unit.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Instruction pipelining, pipeline hazards.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Memory hierarchy: cache, main memory and secondary storage; I/O interface (interrupt and DMA mode).", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 4: Programming and Data Structures",
+                topics: [
+                    { name: "Programming in C.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Recursion.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Arrays, stacks, queues, linked lists, trees, binary search trees, binary heaps, graphs.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 5: Algorithms",
+                topics: [
+                    { name: "Searching, sorting, hashing.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Asymptotic worst case time and space complexity.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Algorithm design techniques: greedy, dynamic programming and divide-and-conquer.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Graph traversals, minimum spanning trees, shortest paths.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 6: Theory of Computation",
+                topics: [
+                    { name: "Regular expressions and finite automata.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Context-free grammars and push-down automata.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Regular and context-free languages, pumping lemma.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Turing machines and undecidability.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 7: Compiler Design",
+                topics: [
+                    { name: "Lexical analysis, parsing, syntax-directed translation.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Runtime environments.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Intermediate code generation.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Local optimisation, Data flow analyses: constant propagation, liveness analysis, common sub expression elimination.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 8: Operating System",
+                topics: [
+                    { name: "System calls, processes, threads, inter-process communication, concurrency and synchronization.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Deadlock.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "CPU and I/O scheduling.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Memory management and virtual memory.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "File systems.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 9: Databases",
+                topics: [
+                    { name: "ER-model.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Relational model: relational algebra, tuple calculus, SQL.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Integrity constraints, normal forms.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "File organization, indexing (e.g., B and B+ trees).", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Transactions and concurrency control.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            },
+            {
+                subject: "Section 10: Computer Networks",
+                topics: [
+                    { name: "Concept of layering: OSI and TCP/IP Protocol Stacks; Basics of packet, circuit and virtual circuit-switching.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Data link layer: framing, error detection, Medium Access Control, Ethernet bridging.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Routing protocols: shortest path, flooding, distance vector and link state routing.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Fragmentation and IP addressing, IPv4, CIDR notation, Basics of IP support protocols (ARP, DHCP, ICMP), Network Address Translation (NAT).", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Transport layer: flow control and congestion control, UDP, TCP, sockets.", completed: { theory: false, practice: false }, questionsDone: 0 },
+                    { name: "Application layer protocols: DNS, SMTP, HTTP, FTP, Email.", completed: { theory: false, practice: false }, questionsDone: 0 }
+                ]
+            }
+        ];
+        
+        const container = document.getElementById('syllabus-container');
+        const progressBar = document.getElementById('overall-progress-bar');
+        const progressText = document.getElementById('overall-progress-text');
+        const resetButton = document.getElementById('reset-button');
+        let syllabusData = JSON.parse(localStorage.getItem('syllabusData_CS')) || initialSyllabusData;
+
+        // Function to save data to localStorage
+        function saveData() {
+            localStorage.setItem('syllabusData_CS', JSON.stringify(syllabusData));
+            updateAllProgress();
+        }
+
+        // Function to render the entire syllabus
+        function renderSyllabus() {
+            container.innerHTML = '';
+            syllabusData.forEach((subject, subjectIndex) => {
+                const subjectSection = document.createElement('div');
+                subjectSection.className = 'bg-gray-800 p-4 rounded-xl shadow-inner mb-6';
+                
+                const subjectHeader = document.createElement('div');
+                subjectHeader.className = 'flex justify-between items-center mb-2';
+                subjectHeader.innerHTML = `
+                    <h2 class="text-xl sm:text-2xl font-semibold text-gray-300">${subject.subject}</h2>
+                    <button class="add-topic-btn px-3 py-1 bg-pink-500 text-white text-sm rounded-lg shadow hover:bg-pink-600 transition-colors" data-subject-index="${subjectIndex}">
+                        Add Topic
+                    </button>
+                `;
+                subjectSection.appendChild(subjectHeader);
+
+                // Add progress bar for the subject
+                const subjectProgressDiv = document.createElement('div');
+                subjectProgressDiv.className = 'mb-4 space-y-2';
+                subjectProgressDiv.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="progress-bar-container flex-1">
+                            <div id="subject-progress-bar-${subjectIndex}" class="progress-bar"></div>
+                        </div>
+                        <span id="subject-progress-text-${subjectIndex}" class="text-sm font-medium text-gray-400">0%</span>
+                    </div>
+                `;
+                subjectSection.appendChild(subjectProgressDiv);
+
+                const topicsContainer = document.createElement('div');
+                topicsContainer.className = 'divide-y divide-gray-700';
+                subject.topics.forEach((topic, topicIndex) => {
+                    topicsContainer.appendChild(createTopicItem(topic, subjectIndex, topicIndex));
+                });
+                subjectSection.appendChild(topicsContainer);
+
+                container.appendChild(subjectSection);
+            });
+            updateAllProgress();
+        }
+
+        // Function to create and append a single topic item
+        function createTopicItem(topic, subjectIndex, topicIndex) {
+            const topicDiv = document.createElement('div');
+            topicDiv.className = 'flex flex-col sm:flex-row items-start sm:items-center justify-between py-4 border-b border-gray-700 last:border-b-0';
+
+            topicDiv.innerHTML = `
+                <div class="flex-1 mb-2 sm:mb-0">
+                    <p class="font-medium text-gray-300" data-name="display">${topic.name}</p>
+                    <input type="text" value="${topic.name}" class="hidden w-full px-2 py-1 border border-gray-600 bg-gray-700 text-gray-200 rounded" data-name="edit">
+                </div>
+                <div class="flex items-center space-x-2 sm:space-x-4 mt-2 sm:mt-0">
+                    <div class="flex flex-col items-center">
+                        <label class="text-xs text-gray-400 mb-1">Questions</label>
+                        <input type="number" min="0" value="${topic.questionsDone}" class="questions-input w-20 px-2 py-1 text-center text-sm border border-gray-600 bg-gray-700 text-gray-200 rounded-md" data-subject-index="${subjectIndex}" data-topic-index="${topicIndex}">
+                    </div>
+                    <label class="checkbox-container">
+                        <span class="text-sm text-gray-400 mr-2">Theory</span>
+                        <input type="checkbox" class="topic-checkbox" data-subject-index="${subjectIndex}" data-topic-index="${topicIndex}" data-type="theory" ${topic.completed.theory ? 'checked' : ''}>
+                        <span class="custom-checkbox"></span>
+                    </label>
+                    <label class="checkbox-container">
+                        <span class="text-sm text-gray-400 mr-2">Practice</span>
+                        <input type="checkbox" class="topic-checkbox" data-subject-index="${subjectIndex}" data-topic-index="${topicIndex}" data-type="practice" ${topic.completed.practice ? 'checked' : ''}>
+                        <span class="custom-checkbox"></span>
+                    </label>
+                    <button class="edit-btn text-gray-400 hover:text-pink-400 transition-colors" data-subject-index="${subjectIndex}" data-topic-index="${topicIndex}">
+                        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83l3.75 3.75l1.83-1.83z"/></svg>
+                    </button>
+                    <button class="delete-btn text-gray-400 hover:text-red-500 transition-colors" data-subject-index="${subjectIndex}" data-topic-index="${topicIndex}">
+                        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
+                    <button class="save-btn hidden px-3 py-1 bg-green-600 text-white text-sm rounded-lg shadow hover:bg-green-700 transition-colors">Save</button>
+                </div>
+            `;
+
+            topicDiv.querySelector('.topic-checkbox').addEventListener('change', handleCheckboxChange);
+            topicDiv.querySelector('.questions-input').addEventListener('change', handleQuestionsChange);
+            topicDiv.querySelector('.edit-btn').addEventListener('click', handleEdit);
+            topicDiv.querySelector('.delete-btn').addEventListener('click', handleDelete);
+            topicDiv.querySelector('.save-btn').addEventListener('click', handleSave);
+
+            return topicDiv;
+        }
+
+        // Function to handle checkbox changes and save state
+        function handleCheckboxChange(event) {
+            const checkbox = event.target;
+            const subjectIndex = parseInt(checkbox.dataset.subjectIndex);
+            const topicIndex = parseInt(checkbox.dataset.topicIndex);
+            const type = checkbox.dataset.type;
+            
+            syllabusData[subjectIndex].topics[topicIndex].completed[type] = checkbox.checked;
+            saveData();
+        }
+
+        // Function to handle questions done changes and save state
+        function handleQuestionsChange(event) {
+            const input = event.target;
+            const subjectIndex = parseInt(input.dataset.subjectIndex);
+            const topicIndex = parseInt(input.dataset.topicIndex);
+            
+            syllabusData[subjectIndex].topics[topicIndex].questionsDone = parseInt(input.value) || 0;
+            saveData();
+        }
+
+        // Function to handle topic editing
+        function handleEdit(event) {
+            const btn = event.currentTarget;
+            const topicDiv = btn.closest('div.py-4');
+            const displayP = topicDiv.querySelector('[data-name="display"]');
+            const editInput = topicDiv.querySelector('[data-name="edit"]');
+            const saveBtn = topicDiv.querySelector('.save-btn');
+            const editBtn = topicDiv.querySelector('.edit-btn');
+            
+            displayP.classList.add('hidden');
+            editInput.classList.remove('hidden');
+            saveBtn.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+        }
+
+        // Function to handle saving edited topic
+        function handleSave(event) {
+            const btn = event.currentTarget;
+            const topicDiv = btn.closest('div.py-4');
+            const editInput = topicDiv.querySelector('[data-name="edit"]');
+            const subjectIndex = parseInt(btn.dataset.subjectIndex) || 0;
+            const topicIndex = parseInt(btn.dataset.topicIndex) || 0;
+            
+            const newName = editInput.value;
+            syllabusData[subjectIndex].topics[topicIndex].name = newName;
+            
+            saveData();
+            renderSyllabus(); // Re-render to update the display
+        }
+
+        // Function to handle deleting a topic
+        function handleDelete(event) {
+            if (confirm('Are you sure you want to delete this topic?')) {
+                const btn = event.currentTarget;
+                const subjectIndex = parseInt(btn.dataset.subjectIndex);
+                const topicIndex = parseInt(btn.dataset.topicIndex);
+                
+                syllabusData[subjectIndex].topics.splice(topicIndex, 1);
+                saveData();
+                renderSyllabus();
+            }
+        }
+
+        // Function to handle adding a new topic
+        function handleAddTopic(event) {
+            const btn = event.currentTarget;
+            const subjectIndex = parseInt(btn.dataset.subjectIndex);
+            
+            const newTopicName = prompt('Enter the name of the new topic:');
+            if (newTopicName) {
+                syllabusData[subjectIndex].topics.push({
+                    name: newTopicName,
+                    completed: { theory: false, practice: false },
+                    questionsDone: 0
+                });
+                saveData();
+                renderSyllabus();
+            }
+        }
+        
+        // Function to update the progress bar for a single subject
+        function updateSubjectProgress(subjectIndex) {
+            const subject = syllabusData[subjectIndex];
+            if (!subject) return;
+
+            let completedTopics = 0;
+            const totalTopics = subject.topics.length * 2;
+
+            subject.topics.forEach(topic => {
+                if (topic.completed.theory) completedTopics++;
+                if (topic.completed.practice) completedTopics++;
+            });
+
+            const progress = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
+            const progressBar = document.getElementById(`subject-progress-bar-${subjectIndex}`);
+            const progressText = document.getElementById(`subject-progress-text-${subjectIndex}`);
+            if (progressBar && progressText) {
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${Math.round(progress)}%`;
+            }
+        }
+
+        // Function to update the overall progress bar
+        function updateAllProgress() {
+            let totalTopics = 0;
+            let completedTopics = 0;
+            
+            syllabusData.forEach((subject, index) => {
+                subject.topics.forEach(topic => {
+                    if (topic.completed.theory) completedTopics++;
+                    if (topic.completed.practice) completedTopics++;
+                    totalTopics += 2;
+                });
+                updateSubjectProgress(index);
+            });
+
+            const progress = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}%`;
+        }
+
+        // Function to reset all progress
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all your progress and topics? This cannot be undone.')) {
+                localStorage.clear();
+                syllabusData = JSON.parse(JSON.stringify(initialSyllabusData)); // Deep copy to avoid reference issues
+                saveData();
+                renderSyllabus();
+            }
+        }
+
+        // Event listener for the reset button
+        resetButton.addEventListener('click', resetProgress);
+
+        // Initial render and event listeners for 'Add Topic' buttons
+        renderSyllabus();
+        document.querySelectorAll('.add-topic-btn').forEach(btn => {
+            btn.addEventListener('click', handleAddTopic);
+        });
+    </script>
+</body>
+</html>
